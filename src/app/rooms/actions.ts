@@ -60,21 +60,27 @@ export async function updateRoom(roomId: string, values: RoomUpdate) {
   await supabase.from("rooms").update({ room_type: values.roomType, monthly_rent: values.monthlyRent, status: values.status }).eq("id", roomId).is("deleted_at", null);
   revalidatePath("/rooms"); revalidatePath("/dashboard");
 }
-export async function archiveRoom(roomId: string) {
+export async function archiveRoom(roomId: string): Promise<RoomFormState> {
   const { supabase, role } = await managerClient();
-  if (role !== "owner") return;
-  const { data: room } = await supabase.from("rooms").select("status").eq("id", roomId).maybeSingle();
-  if (!room || room.status === "occupied") return;
-  await supabase.from("rooms").update({ deleted_at: new Date().toISOString() }).eq("id", roomId);
+  if (role !== "owner") return { error: "เฉพาะเจ้าของเท่านั้นที่ปิดใช้งานห้องได้" };
+  const { data: room, error: loadError } = await supabase.from("rooms").select("status,room_number").eq("id", roomId).maybeSingle();
+  if (loadError || !room) return { error: "ไม่พบข้อมูลห้อง" };
+  if (room.status === "occupied") return { error: "ปิดใช้งานห้องที่มีผู้เช่าไม่ได้ กรุณาปิดสัญญาก่อน" };
+  const { error } = await supabase.from("rooms").update({ deleted_at: new Date().toISOString() }).eq("id", roomId).is("deleted_at", null);
+  if (error) return { error: "ปิดใช้งานห้องไม่สำเร็จ กรุณาลองใหม่" };
   revalidatePath("/rooms"); revalidatePath("/dashboard");
+  return { success: `ปิดใช้งานห้อง ${room.room_number} แล้ว` };
 }
 type RoomDetails = { roomNumber:string; floor:number; roomType:string; sizeSqm:number|null; monthlyRent:number; deposit:number; waterRate:number; electricRate:number; status:"vacant"|"occupied"|"maintenance" };
-export async function updateRoomDetails(roomId:string, values:RoomDetails) {
-  if (!values.roomNumber || !values.roomType || !Number.isInteger(values.floor) || values.floor < 1 || values.floor > 4 || !["ห้องพัดลม", "ห้องแอร์"].includes(values.roomType) || [values.monthlyRent,values.deposit,values.waterRate,values.electricRate].some((value)=>!Number.isFinite(value)||value<0) || (values.sizeSqm !== null && (!Number.isFinite(values.sizeSqm) || values.sizeSqm < 0))) return;
-  const {supabase,role}=await managerClient();
-  if(!role || !["owner","staff"].includes(role)) return;
-  const {data:existing}=await supabase.from("rooms").select("status").eq("id",roomId).maybeSingle();
-  if (role === "staff" && existing?.status === "occupied" && values.status === "vacant") return;
-  await supabase.from("rooms").update({room_number:values.roomNumber,floor:values.floor,room_type:values.roomType,size_sqm:values.sizeSqm,monthly_rent:values.monthlyRent,deposit:values.deposit,water_rate:values.waterRate,electric_rate:values.electricRate,status:values.status}).eq("id",roomId).is("deleted_at",null);
+export async function updateRoomDetails(roomId: string, values: RoomDetails): Promise<RoomFormState> {
+  if (!values.roomNumber || !values.roomType || !Number.isInteger(values.floor) || values.floor < 1 || values.floor > 4 || !["ห้องพัดลม", "ห้องแอร์"].includes(values.roomType) || [values.monthlyRent, values.deposit, values.waterRate, values.electricRate].some((value) => !Number.isFinite(value) || value < 0) || (values.sizeSqm !== null && (!Number.isFinite(values.sizeSqm) || values.sizeSqm < 0))) return { error: "กรุณาตรวจสอบข้อมูลห้องและจำนวนเงิน" };
+  const { supabase, role } = await managerClient();
+  if (!role || !["owner", "staff"].includes(role)) return { error: "ไม่มีสิทธิ์แก้ไขห้อง" };
+  const { data: existing } = await supabase.from("rooms").select("status").eq("id", roomId).maybeSingle();
+  if (role === "staff" && existing?.status === "occupied" && values.status === "vacant") return { error: "กรุณาปิดสัญญาเช่าก่อนเปลี่ยนห้องเป็นว่าง" };
+  const { error } = await supabase.from("rooms").update({ room_number: values.roomNumber, floor: values.floor, room_type: values.roomType, size_sqm: values.sizeSqm, monthly_rent: values.monthlyRent, deposit: values.deposit, water_rate: values.waterRate, electric_rate: values.electricRate, status: values.status }).eq("id", roomId).is("deleted_at", null);
+  if (error?.code === "23505") return { error: "เลขห้องนี้ถูกใช้งานแล้ว" };
+  if (error) return { error: "แก้ไขข้อมูลห้องไม่สำเร็จ กรุณาลองใหม่" };
   revalidatePath("/rooms"); revalidatePath("/dashboard");
+  return { success: `บันทึกข้อมูลห้อง ${values.roomNumber} แล้ว` };
 }

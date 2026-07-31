@@ -27,4 +27,19 @@ export async function saveMeterReading(_: MeterFormState, formData: FormData): P
   return { success: "บันทึกเลขมิเตอร์เรียบร้อย" };
 }
 
-export async function updateMeterReading(id:string, roomId:string, readingMonth:string, waterCurrent:number, electricCurrent:number) { if(!Number.isFinite(waterCurrent)||!Number.isFinite(electricCurrent))return false; const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return false;const {data:p}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();if(!p||!["owner","staff"].includes(p.role))return false;const {data:reading}=await supabase.from("meter_readings").select("water_previous,electric_previous").eq("id",id).maybeSingle();if(!reading||waterCurrent<Number(reading.water_previous)||electricCurrent<Number(reading.electric_previous))return false;const {data:invoice}=await supabase.from("invoices").select("id").eq("room_id",roomId).eq("billing_month",readingMonth).neq("status","void").maybeSingle();if(invoice)return false;const {error}=await supabase.from("meter_readings").update({water_current:waterCurrent,electric_current:electricCurrent}).eq("id",id);if(error)return false;revalidatePath("/meters");return true; }
+export async function updateMeterReading(id: string, roomId: string, readingMonth: string, waterCurrent: number, electricCurrent: number): Promise<{ error?: string; success?: string }> {
+  if (!Number.isFinite(waterCurrent) || !Number.isFinite(electricCurrent)) return { error: "กรุณากรอกเลขมิเตอร์ให้ถูกต้อง" };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "กรุณาเข้าสู่ระบบอีกครั้ง" };
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  if (!profile || !["owner", "staff"].includes(profile.role)) return { error: "ไม่มีสิทธิ์แก้ไขเลขมิเตอร์" };
+  const { data: reading } = await supabase.from("meter_readings").select("water_previous,electric_previous").eq("id", id).maybeSingle();
+  if (!reading || waterCurrent < Number(reading.water_previous) || electricCurrent < Number(reading.electric_previous)) return { error: "เลขปัจจุบันต้องไม่น้อยกว่าเลขครั้งก่อน" };
+  const { data: invoice } = await supabase.from("invoices").select("id").eq("room_id", roomId).eq("billing_month", readingMonth).neq("status", "void").maybeSingle();
+  if (invoice) return { error: "แก้ไขมิเตอร์ไม่ได้ เนื่องจากออกใบแจ้งหนี้เดือนนี้แล้ว" };
+  const { error } = await supabase.from("meter_readings").update({ water_current: waterCurrent, electric_current: electricCurrent }).eq("id", id);
+  if (error) return { error: "แก้ไขเลขมิเตอร์ไม่สำเร็จ กรุณาลองใหม่" };
+  revalidatePath("/meters");
+  return { success: "บันทึกเลขมิเตอร์ที่แก้ไขแล้ว" };
+}

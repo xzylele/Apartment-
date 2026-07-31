@@ -9,13 +9,13 @@ export function PaymentFilter({ total }: { total: number }) {
   const [method, setMethod] = useState("all");
   const [visible, setVisible] = useState(total);
   const apply = (nextQuery: string, nextMonth: string, nextMethod: string) => {
-    let count = 0;
+    const visibleIds = new Set<string>();
     document.querySelectorAll<HTMLElement>("[data-payment-row]").forEach((row) => {
       const match = (row.dataset.payment ?? "").includes(nextQuery.trim().toLowerCase()) && (!nextMonth || row.dataset.month === nextMonth) && (nextMethod === "all" || row.dataset.method === nextMethod);
       row.hidden = !match;
-      if (match) count += 1;
+      if (match && row.dataset.recordId) visibleIds.add(row.dataset.recordId);
     });
-    setVisible(count);
+    setVisible(visibleIds.size);
   };
   const reset = () => { setQuery(""); setMonth(""); setMethod("all"); apply("", "", "all"); };
   const active = Boolean(query || month || method !== "all");

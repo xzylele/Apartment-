@@ -40,22 +40,22 @@ export async function createLease(_: LeaseFormState, formData: FormData): Promis
   ["/leases", "/rooms", "/dashboard", "/alerts"].forEach((path) => revalidatePath(path));
   return { success: `สร้างสัญญาห้อง ${room.room_number} สำหรับ ${tenant.full_name} เรียบร้อยแล้ว` };
 }
-export async function closeLease(leaseId: string) {
+export async function closeLease(leaseId: string): Promise<{ error?: string; success?: string }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) return { error: "กรุณาเข้าสู่ระบบอีกครั้ง" };
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (!profile || !["owner", "staff"].includes(profile.role)) return;
+  if (!profile || !["owner", "staff"].includes(profile.role)) return { error: "คุณไม่มีสิทธิ์ปิดสัญญา" };
   const { data: lease } = await supabase.from("leases").select("room_id,rooms(room_number)").eq("id", leaseId).eq("active", true).maybeSingle();
-  if (!lease) return;
+  if (!lease) return { error: "ไม่พบสัญญาที่กำลังใช้งาน" };
   const room = lease.rooms as unknown as { room_number?: string } | null;
-  const { error } = await supabase.from("leases").update({ active: false }).eq("id", leaseId);
-  if (error) return;
-  await supabase.from("rooms").update({ status: "vacant" }).eq("id", lease.room_id);
+  const { error } = await supabase.from("leases").update({ active: false }).eq("id", leaseId).eq("active", true);
+  if (error) return { error: "ปิดสัญญาไม่สำเร็จ กรุณาลองใหม่" };
+  const { error: roomError } = await supabase.from("rooms").update({ status: "vacant" }).eq("id", lease.room_id);
+  if (roomError) return { error: "ปิดสัญญาแล้ว แต่เปลี่ยนสถานะห้องไม่สำเร็จ" };
   await notifyLineAdmin(supabase, roomVacantMessage(room?.room_number ?? "-", "close"));
-  revalidatePath("/leases");
-  revalidatePath("/rooms");
-  revalidatePath("/dashboard");
+  revalidatePath("/leases"); revalidatePath("/rooms"); revalidatePath("/dashboard");
+  return { success: "ปิดสัญญาและเปลี่ยนห้องเป็นว่างแล้ว" };
 }
 export async function updateLeaseDetails(leaseId:string, values:{startDate:string;endDate:string;rentAmount:number;depositAmount:number}) { if(!values.startDate||!values.endDate||values.endDate<=values.startDate||[values.rentAmount,values.depositAmount].some(v=>!Number.isFinite(v)||v<0))return; const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser(); if(!user)return; const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle(); if(!profile||!["owner","staff"].includes(profile.role))return; await supabase.from("leases").update({start_date:values.startDate,end_date:values.endDate,rent_amount:values.rentAmount,deposit_amount:values.depositAmount}).eq("id",leaseId).eq("active",true); revalidatePath("/leases"); revalidatePath("/dashboard"); }
 async function leaseManager(){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {supabase,user:null,role:null as string|null};const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();return {supabase,user,role:profile?.role??null};}

@@ -34,17 +34,19 @@ export async function generateInvoices(_: InvoiceState, formData: FormData): Pro
   return { success: `ออกบิล ${created} รายการ${skipped ? ` (ข้าม ${skipped} รายการที่มีบิลแล้ว)` : ""}` };
 }
 
-export async function cancelInvoice(invoiceId: string) {
+export async function cancelInvoice(invoiceId: string): Promise<InvoiceState> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) return { error: "กรุณาเข้าสู่ระบบอีกครั้ง" };
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (!profile || !["owner", "staff"].includes(profile.role)) return;
-  const { data: payments } = await supabase.from("payments").select("id").eq("invoice_id", invoiceId).limit(1);
-  if (payments?.length) return;
-  await supabase.from("invoices").update({ status: "void" }).eq("id", invoiceId).in("status", ["draft", "issued", "overdue"]);
-  revalidatePath("/invoices");
-  revalidatePath("/dashboard");
+  if (!profile || !["owner", "staff"].includes(profile.role)) return { error: "คุณไม่มีสิทธิ์ยกเลิกใบแจ้งหนี้" };
+  const { data: payments, error: paymentError } = await supabase.from("payments").select("id").eq("invoice_id", invoiceId).limit(1);
+  if (paymentError) return { error: "ตรวจสอบประวัติรับชำระไม่สำเร็จ" };
+  if (payments?.length) return { error: "ยกเลิกไม่ได้ เนื่องจากใบแจ้งหนี้นี้มีประวัติรับชำระแล้ว" };
+  const { error } = await supabase.from("invoices").update({ status: "void" }).eq("id", invoiceId).in("status", ["draft", "issued", "overdue"]);
+  if (error) return { error: "ยกเลิกใบแจ้งหนี้ไม่สำเร็จ กรุณาลองใหม่" };
+  revalidatePath("/invoices"); revalidatePath("/dashboard");
+  return { success: "ยกเลิกใบแจ้งหนี้แล้ว" };
 }
 export async function updateInvoice(invoiceId: string, _: InvoiceState, formData: FormData): Promise<InvoiceState> {
   const invoiceNumber = String(formData.get("invoiceNumber") ?? "").trim();
