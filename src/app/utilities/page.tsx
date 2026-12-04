@@ -1,7 +1,7 @@
-import { ArrowLeft, BarChart3, CircleDollarSign, Droplets, TrendingDown, TrendingUp, Zap } from "lucide-react";
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { PageHeader } from "@/components/page-header";
 import { createClient } from "@/lib/supabase/server";
+import { BarChart3, CircleDollarSign, Droplets, Droplets as HeaderIcon, TrendingDown, TrendingUp, Zap } from "lucide-react";
+import { redirect } from "next/navigation";
 import { UtilityBillForm } from "./utility-bill-form";
 
 type Props = { searchParams: Promise<{ month?: string }> };
@@ -49,7 +49,7 @@ export default async function UtilitiesPage({ searchParams }: Props) {
   const migrationMissing = billsResult.error?.code === "42P01" || billsResult.error?.code === "PGRST205";
   const monthLabel = new Date(`${selectedStart}T00:00:00Z`).toLocaleDateString("th-TH", { month: "long", year: "numeric" });
 
-  return <main className="min-h-screen"><header className="border-b bg-white"><div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-4"><Link href="/dashboard" className="rounded-lg p-2 text-slate-500"><ArrowLeft size={20}/></Link><span className="grid h-10 w-10 place-items-center rounded-xl bg-teal-600 text-white"><Droplets size={20}/></span><div><h1 className="font-bold">ต้นทุนค่าน้ำ–ค่าไฟ</h1><p className="text-xs text-slate-500">เปรียบเทียบบิลจริงกับหน่วยและยอดที่เรียกเก็บจากห้องพัก</p></div></div></header><section className="mx-auto max-w-7xl px-5 py-8">
+  return <main className="min-h-screen"><PageHeader title="ต้นทุนค่าน้ำ–ค่าไฟ" description="เปรียบเทียบต้นทุนจริงกับยอดเรียกเก็บ" icon={HeaderIcon}/><section className="mx-auto max-w-7xl px-5 py-8">
     <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm text-slate-500">รอบที่กำลังวิเคราะห์</p><h2 className="mt-1 text-2xl font-bold">{monthLabel}</h2><p className="mt-1 text-sm text-slate-500">ข้อมูลจากมิเตอร์ {selectedMeters.length} ห้อง · ใบแจ้งหนี้ {selectedInvoices.length} ใบ</p></div><div className="flex flex-wrap items-end gap-2"><form className="flex items-end gap-2 rounded-2xl border bg-white p-3"><label className="text-xs font-medium text-slate-500">เลือกเดือน<input name="month" type="month" defaultValue={month} className="mt-1 block rounded-xl border px-3 py-2 text-sm"/></label><button className="h-10 rounded-xl border border-teal-200 px-4 text-sm font-medium text-teal-700">ดูข้อมูล</button></form><UtilityBillForm month={month} water={waterBill} electric={electricBill}/></div></div>
     {migrationMissing && <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"><b>ยังไม่พบตารางเก็บบิลจริง</b><p className="mt-1">กรุณารัน migration 202607220014_utility_bills.sql ใน Supabase ก่อนบันทึกข้อมูล</p></div>}
     {!migrationMissing && (billsResult.error || metersResult.error || invoicesResult.error) && <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">โหลดข้อมูลบางส่วนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>}

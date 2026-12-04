@@ -1,0 +1,21 @@
+"use client";
+import { Search } from "lucide-react";
+import { useState } from "react";
+import { LeaseActions } from "./lease-actions";
+import { RenewMoveOutActions } from "./renew-moveout-actions";
+
+type Lease = { id: string; tenant_id: string; start_date: string; end_date: string; rent_amount: number; deposit_amount: number; active: boolean; rooms: { room_number: string } | null; profiles: { full_name: string } | null };
+const date = (value: string) => new Date(`${value}T00:00:00+07:00`).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Bangkok" });
+const money = (value: number) => `฿${Number(value).toLocaleString("th-TH")}`;
+
+export function LeaseDirectory({ leases }: { leases: Lease[] }) {
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("all");
+  const filtered = leases.filter(lease => `${lease.rooms?.room_number ?? ""} ${lease.profiles?.full_name ?? ""}`.toLowerCase().includes(query.trim().toLowerCase()) && (status === "all" || lease.active === (status === "active")));
+  return <section className="mt-6 overflow-hidden rounded-2xl bg-white"><div className="border-b p-5"><h2 className="font-bold">รายการสัญญา</h2><p role="status" className="mt-1 text-sm text-slate-500">แสดง {filtered.length} จาก {leases.length} สัญญา</p></div><div className="grid gap-3 border-b p-4 sm:grid-cols-[1fr_180px]"><label className="relative"><span className="sr-only">ค้นหาสัญญา</span><Search size={17} className="absolute left-3 top-3.5 text-slate-500"/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="ค้นหาห้องหรือชื่อผู้เช่า" className="w-full rounded-xl border py-2 pl-10 pr-3"/></label><select aria-label="สถานะสัญญา" value={status} onChange={event => setStatus(event.target.value)} className="rounded-xl border px-3 py-2"><option value="all">ทุกสถานะ</option><option value="active">ใช้งานอยู่</option><option value="ended">สิ้นสุดแล้ว</option></select></div>
+    {!filtered.length ? <div className="empty-message"><p>{leases.length ? "ไม่พบสัญญาที่ตรงกับตัวกรอง" : "ยังไม่มีสัญญาเช่า"}</p>{leases.length > 0 && <button type="button" className="secondary-button mt-3" onClick={() => { setQuery(""); setStatus("all"); }}>ล้างตัวกรอง</button>}</div> : <>
+      <div className="grid gap-3 p-4 lg:hidden">{filtered.map(lease => <article key={lease.id} className="rounded-2xl border p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="font-bold">ห้อง {lease.rooms?.room_number ?? "—"}</h3><p className="mt-1 text-sm text-slate-500">{lease.profiles?.full_name ?? "ไม่ระบุผู้เช่า"}</p></div><span className="status-badge" data-tone={lease.active ? "success" : undefined}>{lease.active ? "ใช้งาน" : "สิ้นสุด"}</span></div><dl className="mt-4"><div className="detail-row"><dt>ระยะสัญญา</dt><dd>{date(lease.start_date)} – {date(lease.end_date)}</dd></div><div className="detail-row"><dt>ค่าเช่าต่อเดือน</dt><dd className="font-semibold">{money(lease.rent_amount)}</dd></div></dl>{lease.active && <div className="mt-3 flex flex-wrap gap-2 border-t pt-3"><LeaseActions lease={lease}/><RenewMoveOutActions lease={lease}/></div>}</article>)}</div>
+      <div className="hidden overflow-x-auto lg:block"><table className="min-w-full text-left text-sm"><thead><tr><th className="p-4">ห้อง / ผู้เช่า</th><th className="p-4">ระยะสัญญา</th><th className="p-4 text-right">ค่าเช่า / เดือน</th><th className="p-4">สถานะ</th><th className="p-4"><span className="sr-only">จัดการสัญญา</span></th></tr></thead><tbody>{filtered.map(lease => <tr key={lease.id}><td className="p-4"><b>ห้อง {lease.rooms?.room_number ?? "—"}</b><small className="block text-slate-500">{lease.profiles?.full_name ?? "ไม่ระบุผู้เช่า"}</small></td><td className="whitespace-nowrap p-4">{date(lease.start_date)} – {date(lease.end_date)}</td><td className="p-4 text-right font-semibold">{money(lease.rent_amount)}</td><td className="p-4"><span className="status-badge" data-tone={lease.active ? "success" : undefined}>{lease.active ? "ใช้งาน" : "สิ้นสุด"}</span></td><td className="p-4">{lease.active && <div className="flex flex-wrap justify-end gap-2"><LeaseActions lease={lease}/><RenewMoveOutActions lease={lease}/></div>}</td></tr>)}</tbody></table></div>
+    </>}
+  </section>;
+}

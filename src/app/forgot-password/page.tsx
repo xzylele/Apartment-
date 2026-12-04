@@ -1,2 +1,4 @@
-import {KeyRound} from "lucide-react"; import {RecoveryForm} from "./recovery-form";
-export default function Page(){return <main className="grid min-h-screen place-items-center bg-slate-100 p-5"><section className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm"><KeyRound className="text-teal-600"/><h1 className="mt-4 text-2xl font-bold">ลืมรหัสผ่าน</h1><p className="mt-2 text-sm text-slate-500">กรอกอีเมลเพื่อรับลิงก์ตั้งรหัสผ่านใหม่</p><div className="mt-6"><RecoveryForm/></div></section></main>}
+import { AuthLayout } from "@/components/auth-layout";
+import Link from "next/link";
+import { RecoveryForm } from "./recovery-form";
+export default function Page() { return <AuthLayout title="ลืมรหัสผ่าน" description="กรอกอีเมลของบัญชี เพื่อรับลิงก์ตั้งรหัสผ่านใหม่"><RecoveryForm/><Link href="/login" className="mt-6 block text-center text-sm text-teal-700">กลับไปเข้าสู่ระบบ</Link></AuthLayout>; }

@@ -1,7 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { revalidatePath } from "next/cache";
 
 export type InvoiceState = { error?: string; success?: string };
 
@@ -30,7 +30,7 @@ export async function generateInvoices(_: InvoiceState, formData: FormData): Pro
     if (error) return { error: "สร้างบิลไม่สำเร็จ กรุณาตรวจสอบข้อมูล" };
     created++;
   }
-  revalidatePath("/invoices");
+  revalidatePath("/invoices"); revalidatePath("/monthly-workflow"); revalidatePath("/my-account"); revalidatePath("/rooms/[roomId]", "page");
   return { success: `ออกบิล ${created} รายการ${skipped ? ` (ข้าม ${skipped} รายการที่มีบิลแล้ว)` : ""}` };
 }
 
@@ -45,7 +45,7 @@ export async function cancelInvoice(invoiceId: string): Promise<InvoiceState> {
   if (payments?.length) return { error: "ยกเลิกไม่ได้ เนื่องจากใบแจ้งหนี้นี้มีประวัติรับชำระแล้ว" };
   const { error } = await supabase.from("invoices").update({ status: "void" }).eq("id", invoiceId).in("status", ["draft", "issued", "overdue"]);
   if (error) return { error: "ยกเลิกใบแจ้งหนี้ไม่สำเร็จ กรุณาลองใหม่" };
-  revalidatePath("/invoices"); revalidatePath("/dashboard");
+  revalidatePath("/invoices"); revalidatePath("/monthly-workflow"); revalidatePath("/my-account"); revalidatePath("/rooms/[roomId]", "page"); revalidatePath("/dashboard");
   return { success: "ยกเลิกใบแจ้งหนี้แล้ว" };
 }
 export async function updateInvoice(invoiceId: string, _: InvoiceState, formData: FormData): Promise<InvoiceState> {
