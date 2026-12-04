@@ -5,9 +5,9 @@ import { CheckCircle2, ChevronRight, CircleDollarSign, ClipboardCheck, FilePlus2
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MonthlyRoomList, type MonthlyRoomItem } from "./monthly-room-list";
+import { formatMoney as money } from "@/lib/format";
 
 type Props = { searchParams: Promise<{ month?: string }> };
-const money = (value: number) => `฿${value.toLocaleString("th-TH", { maximumFractionDigits: 2 })}`;
 const nextMonth = (month: string) => { const date = new Date(`${month}-01T00:00:00Z`); date.setUTCMonth(date.getUTCMonth() + 1); return date.toISOString().slice(0, 7); };
 
 export default async function MonthlyWorkflowPage({ searchParams }: Props) {

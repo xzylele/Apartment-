@@ -6,13 +6,12 @@ import { BanknoteArrowDown, CalendarDays, FileText, Search, X } from "lucide-rea
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { InvoiceActions, type EditableInvoice } from "./invoice-actions";
+import { formatDate as date, formatMoney as money } from "@/lib/format";
 
 export type InvoiceItem = EditableInvoice & { room_id: string; tenant_name: string; outstanding: number; stored_status: string };
 const info: Record<string, { label: string; style: string }> = {
   draft: { label: "ฉบับร่าง", style: "bg-slate-100 text-slate-700" }, issued: { label: "รอชำระ", style: "bg-amber-50 text-amber-700" }, overdue: { label: "เกินกำหนด", style: "bg-rose-50 text-rose-700" }, paid: { label: "ชำระแล้ว", style: "bg-teal-50 text-teal-700" }, void: { label: "ยกเลิก", style: "bg-slate-100 text-slate-500" },
 };
-const money = (value: number) => `฿${value.toLocaleString("th-TH", { maximumFractionDigits: 2 })}`;
-const date = (value: string) => new Date(`${value}T00:00:00`).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
 
 export function InvoiceDirectory({ invoices, initialMonth = "", initialRoomId, initialStatus }: { invoices: InvoiceItem[]; initialMonth?: string; initialRoomId?: string; initialStatus?: string }) {
   const [query, setQuery] = useState(""); const [month, setMonth] = useState(initialMonth); const [status, setStatus] = useState(initialStatus && info[initialStatus] ? initialStatus : "all"); const [roomId,setRoomId]=useState(initialRoomId??"");

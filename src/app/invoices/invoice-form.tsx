@@ -8,8 +8,8 @@ import { ArrowRight, CheckCircle2, ChevronDown, FilePlus2, Loader2, RefreshCw, S
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { generateSelectedInvoices, previewInvoices, type InvoicePreviewItem, type InvoiceState } from "./actions";
+import { formatMoney as money } from "@/lib/format";
 
-const money = (value: number) => `฿${value.toLocaleString("th-TH", { maximumFractionDigits: 2 })}`;
 const dueFor = (month: string, day: number) => {
   if (!validMonth(month)) return "";
   const [year, monthNumber] = month.split("-").map(Number);

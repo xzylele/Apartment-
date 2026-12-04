@@ -4,9 +4,8 @@ import { ArrowUpRight, Bell, Building2, FileText, LogOut, ReceiptText, Wrench } 
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { IssueForm } from "./issue-form";
+import { formatDate as date, formatMoney as money } from "@/lib/format";
 
-const money = (value: number) => `฿${Number(value).toLocaleString("th-TH", { maximumFractionDigits: 2 })}`;
-const date = (value: string) => new Date(`${value}T00:00:00+07:00`).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Bangkok" });
 const invoiceLabels: Record<string,string> = { draft: "ฉบับร่าง", issued: "รอชำระ", overdue: "เกินกำหนด", paid: "ชำระแล้ว", void: "ยกเลิก" };
 const jobLabels: Record<string,string> = { open: "รอดำเนินการ", in_progress: "กำลังซ่อม", completed: "เสร็จแล้ว", cancelled: "ยกเลิก" };
 type Lease = { id: string; room_id: string; active: boolean; start_date: string; end_date: string; rooms: { room_number: string } | null };

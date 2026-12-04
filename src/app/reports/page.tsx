@@ -3,9 +3,9 @@ import { PageHeader } from "@/components/page-header";
 import { createClient } from "@/lib/supabase/server";
 import { Building2, CircleDollarSign, BarChart3 as HeaderIcon, ReceiptText, TrendingDown, TrendingUp } from "lucide-react";
 import { redirect } from "next/navigation";
+import { formatMoneyExact as money } from "@/lib/format";
 
 type Props = { searchParams: Promise<{ month?: string }> };
-const money = (value: number) => `฿${value.toLocaleString("th-TH", { minimumFractionDigits: 2 })}`;
 
 export default async function ReportsPage({ searchParams }: Props) {
   const params = await searchParams;

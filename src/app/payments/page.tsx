@@ -9,11 +9,11 @@ import { redirect } from "next/navigation";
 import { PaymentActions } from "./payment-actions";
 import { PaymentFilter } from "./payment-filter";
 import { PaymentForm } from "./payment-form";
+import { formatMoney as money } from "@/lib/format";
 
 type Payment = { id: string; invoice_id: string; amount: number; paid_at: string; method: string; reference: string | null; slip_path: string | null; slip_url: string | null; invoice_number: string; room_number: string; tenant_name: string };
 const methodLabel: Record<string, string> = { cash: "เงินสด", transfer: "โอนเงิน", qr: "QR Code" };
 const methodStyle: Record<string, string> = { cash: "bg-emerald-50 text-emerald-700", transfer: "bg-blue-50 text-blue-700", qr: "bg-violet-50 text-violet-700" };
-const money = (value: number) => `฿${value.toLocaleString("th-TH", { maximumFractionDigits: 2 })}`;
 
 export default async function PaymentsPage({searchParams}:{searchParams:Promise<{month?:string;roomId?:string;invoiceId?:string}>}) {
   const params=await searchParams;

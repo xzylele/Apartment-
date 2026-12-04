@@ -4,10 +4,10 @@ import { workflowHref } from "@/lib/workflow";
 import { CheckCircle2, FilePlus2, Gauge, Search, Wallet, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { formatMoney as money } from "@/lib/format";
 
 export type MonthlyRoomItem = { roomId: string; roomNumber: string; tenantName: string; meterDone: boolean; invoiceId: string | null; invoiceNumber: string | null; invoiceTotal: number; paidAmount: number; balance: number; status: "missing_meter" | "ready_invoice" | "unpaid" | "complete" };
 const statusInfo = { missing_meter: { label: "ยังไม่จดมิเตอร์", style: "bg-rose-50 text-rose-700", href: "/meters", action: "จดมิเตอร์", Icon: Gauge }, ready_invoice: { label: "พร้อมออกบิล", style: "bg-amber-50 text-amber-700", href: "/invoices", action: "ออกบิล", Icon: FilePlus2 }, unpaid: { label: "รอรับชำระ", style: "bg-blue-50 text-blue-700", href: "/payments", action: "รับชำระ", Icon: Wallet }, complete: { label: "เสร็จครบ", style: "bg-teal-50 text-teal-700", href: "/invoices", action: "ดูบิล", Icon: CheckCircle2 } } as const;
-const money = (value: number) => `฿${value.toLocaleString("th-TH", { maximumFractionDigits: 2 })}`;
 
 export function MonthlyRoomList({ rooms, month }: { rooms: MonthlyRoomItem[]; month: string }) {
   const [query, setQuery] = useState("");

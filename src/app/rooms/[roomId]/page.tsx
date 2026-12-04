@@ -5,10 +5,9 @@ import { Building2, FilePlus2, Gauge, ReceiptText, Wallet, Wrench } from "lucide
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { RoomActions } from "../room-actions";
+import { formatDate as date, formatMoney as money } from "@/lib/format";
 
 type Lease = { id: string; start_date: string; end_date: string; rent_amount: number; deposit_amount: number; profiles: { full_name: string; phone: string | null } | null };
-const money = (value: number) => `฿${Number(value).toLocaleString("th-TH", { maximumFractionDigits: 2 })}`;
-const date = (value: string) => new Date(`${value}T00:00:00+07:00`).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Bangkok" });
 const invoiceLabels: Record<string, string> = { draft: "ฉบับร่าง", issued: "รอชำระ", overdue: "เกินกำหนด", paid: "ชำระแล้ว", void: "ยกเลิก" };
 const jobLabels: Record<string, string> = { open: "รอดำเนินการ", in_progress: "กำลังซ่อม", completed: "เสร็จแล้ว", cancelled: "ยกเลิก" };
 

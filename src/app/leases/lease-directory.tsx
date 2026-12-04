@@ -3,10 +3,9 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 import { LeaseActions } from "./lease-actions";
 import { RenewMoveOutActions } from "./renew-moveout-actions";
+import { formatDateShort as date, formatMoney as money } from "@/lib/format";
 
 type Lease = { id: string; tenant_id: string; start_date: string; end_date: string; rent_amount: number; deposit_amount: number; active: boolean; rooms: { room_number: string } | null; profiles: { full_name: string } | null };
-const date = (value: string) => new Date(`${value}T00:00:00+07:00`).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Bangkok" });
-const money = (value: number) => `฿${Number(value).toLocaleString("th-TH")}`;
 
 export function LeaseDirectory({ leases }: { leases: Lease[] }) {
   const [query, setQuery] = useState("");
