@@ -1,4 +1,0 @@
-body:has([role="dialog"], [role="alertdialog"]) .theme-toggle {
-  opacity: 0;
-  pointer-events: none;
-}
