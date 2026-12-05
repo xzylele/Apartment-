@@ -1,7 +1,8 @@
 "use server";
+import { validMonth } from "@/lib/workflow";
 
-import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { revalidatePath } from "next/cache";
 
 export type MeterFormState = { error?: string; success?: string };
 
@@ -10,7 +11,7 @@ export async function saveMeterReading(_: MeterFormState, formData: FormData): P
   const month = String(formData.get("month") ?? "");
   const waterCurrent = Number(formData.get("waterCurrent"));
   const electricCurrent = Number(formData.get("electricCurrent"));
-  if (!roomId || !/^\d{4}-\d{2}$/.test(month) || !Number.isFinite(waterCurrent) || !Number.isFinite(electricCurrent) || waterCurrent < 0 || electricCurrent < 0) return { error: "กรุณาเลือกห้อง เดือน และกรอกเลขมิเตอร์ให้ถูกต้อง" };
+  if (!roomId || !validMonth(month) || !Number.isFinite(waterCurrent) || !Number.isFinite(electricCurrent) || waterCurrent < 0 || electricCurrent < 0) return { error: "กรุณาเลือกห้อง เดือน และกรอกเลขมิเตอร์ให้ถูกต้อง" };
   const readingMonth = `${month}-01`;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -23,7 +24,7 @@ export async function saveMeterReading(_: MeterFormState, formData: FormData): P
   if (waterCurrent < waterPrevious || electricCurrent < electricPrevious) return { error: `เลขมิเตอร์ต้องไม่น้อยกว่าครั้งก่อน (น้ำ ${waterPrevious}, ไฟ ${electricPrevious})` };
   const { error } = await supabase.from("meter_readings").upsert({ room_id: roomId, reading_month: readingMonth, water_previous: waterPrevious, water_current: waterCurrent, electric_previous: electricPrevious, electric_current: electricCurrent, recorded_by: user.id }, { onConflict: "room_id,reading_month" });
   if (error) return { error: "ไม่สามารถบันทึกมิเตอร์ได้" };
-  revalidatePath("/meters");
+  revalidatePath("/meters"); revalidatePath("/monthly-workflow"); revalidatePath("/dashboard"); revalidatePath("/rooms/[roomId]", "page");
   return { success: "บันทึกเลขมิเตอร์เรียบร้อย" };
 }
 
@@ -40,6 +41,6 @@ export async function updateMeterReading(id: string, roomId: string, readingMont
   if (invoice) return { error: "แก้ไขมิเตอร์ไม่ได้ เนื่องจากออกใบแจ้งหนี้เดือนนี้แล้ว" };
   const { error } = await supabase.from("meter_readings").update({ water_current: waterCurrent, electric_current: electricCurrent }).eq("id", id);
   if (error) return { error: "แก้ไขเลขมิเตอร์ไม่สำเร็จ กรุณาลองใหม่" };
-  revalidatePath("/meters");
+  revalidatePath("/meters"); revalidatePath("/monthly-workflow"); revalidatePath("/dashboard"); revalidatePath("/rooms/[roomId]", "page");
   return { success: "บันทึกเลขมิเตอร์ที่แก้ไขแล้ว" };
 }

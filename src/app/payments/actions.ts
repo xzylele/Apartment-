@@ -1,11 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
 import { notifyLineAdmin } from "@/lib/line";
 import { paymentRoomConfirmationMessage } from "@/lib/line-payment-room-message";
+import { createClient } from "@/lib/supabase/server";
+import { revalidatePath } from "next/cache";
 
-export type PaymentState = { error?: string; success?: string };
+export type PaymentState = { paymentId?: string; error?: string; success?: string };
 const allowedTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 
 function readFields(formData: FormData) {
@@ -27,7 +27,7 @@ async function uploadSlip(supabase: any, invoiceId: string, file: File) {
   const { error } = await supabase.storage.from("payment-slips").upload(path, file, { contentType: file.type, upsert: false });
   return error ? { error: "อัปโหลดสลิปไม่สำเร็จ กรุณาตรวจสอบว่าได้รัน migration ล่าสุดแล้ว" } : { path };
 }
-async function revalidatePaymentPages() { ["/payments", "/invoices", "/dashboard", "/reports"].forEach((path) => revalidatePath(path)); }
+async function revalidatePaymentPages() { revalidatePath("/rooms/[roomId]", "page"); ["/payments", "/invoices", "/dashboard", "/reports", "/monthly-workflow", "/my-account"].forEach((path) => revalidatePath(path)); }
 
 export async function recordPayment(_: PaymentState, formData: FormData): Promise<PaymentState> {
   const invoiceId = String(formData.get("invoiceId") ?? "");
@@ -54,14 +54,14 @@ export async function recordPayment(_: PaymentState, formData: FormData): Promis
     if (uploaded.error) return { error: uploaded.error };
     slipPath = uploaded.path ?? null;
   }
-  const { error } = await supabase.from("payments").insert({ invoice_id: invoiceId, amount, method, reference: reference || null, slip_path: slipPath, paid_at: bangkokToUtc(paidAt), recorded_by: user.id });
+  const { data: payment, error } = await supabase.from("payments").insert({ invoice_id: invoiceId, amount, method, reference: reference || null, slip_path: slipPath, paid_at: bangkokToUtc(paidAt), recorded_by: user.id }).select("id").single();
   if (error) { if (slipPath) await supabase.storage.from("payment-slips").remove([slipPath]); return { error: "ไม่สามารถบันทึกการชำระเงินได้" }; }
   if (alreadyPaid + amount >= Number(invoice.total_amount) - 0.001) await supabase.from("invoices").update({ status: "paid" }).eq("id", invoiceId);
   const room = invoice.rooms as unknown as { room_number?: string } | null;
   const roomNumber = room?.room_number ?? "-";
   await notifyLineAdmin(supabase, paymentRoomConfirmationMessage(roomNumber, amount, method));
   await revalidatePaymentPages();
-  return { success: `บันทึกรับชำระ ${invoice.invoice_number} จำนวน ${amount.toLocaleString("th-TH")} บาทแล้ว` };
+  return { paymentId: payment?.id, success: `บันทึกรับชำระ ${invoice.invoice_number} จำนวน ${amount.toLocaleString("th-TH")} บาทแล้ว` };
 }
 
 export async function updatePayment(paymentId: string, formData: FormData): Promise<PaymentState> {

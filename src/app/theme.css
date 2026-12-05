@@ -1,3 +1,4 @@
+/* Dark theme: semantic tokens first, then Tailwind's palette remap below. */
 :root { color-scheme: light; }
 :root[data-theme="dark"] {
   --background: #0b1120;
@@ -5,8 +6,25 @@
   --surface: #111827;
   --line: #2b3648;
   --brand: #2dd4bf;
+  --muted: #a1b2c3;
+  --soft: #192638;
+  --brand-soft: #133c39;
+  --field-border: #64748b;
+  --field-border-hover: #8291a7;
+  --focus-ring: #5eead4;
+  --danger: #fb7185;
+  --placeholder: #8291a7;
+  --selection-bg: #115e59;
+  --selection-ink: #ecfeff;
+  --warning-bg: #453518;
+  --warning-ink: #fcd34d;
+  --danger-bg: #451e2c;
+  --danger-ink: #fda4af;
   color-scheme: dark;
 }
+[data-theme="dark"] * { scrollbar-color: #475569 transparent; }
+[data-theme="dark"] .ring-offset-2 { --tw-ring-offset-color: var(--surface); }
+[data-theme="dark"] :is(input, select, textarea) { background-color: var(--surface); color: var(--foreground); }
 
 .theme-toggle {
   position: fixed;
@@ -24,10 +42,10 @@
   color: var(--foreground);
   box-shadow: 0 10px 30px -15px rgba(15, 23, 42, .45);
   backdrop-filter: blur(14px);
-  transition: border-color .16s ease, background-color .16s ease, transform .16s ease;
+  transition: border-color .16s ease, background-color .16s ease, transform .16s ease, opacity .16s ease;
 }
-.theme-toggle:hover { border-color: #5eead4; transform: translateY(-1px); }
-.theme-toggle:focus-visible { outline: 3px solid rgba(45, 212, 191, .35); outline-offset: 2px; }
+.theme-toggle:hover { border-color: var(--brand); transform: translateY(-1px); }
+.theme-toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .theme-toggle-track {
   display: inline-flex;
   width: 2rem;
@@ -35,90 +53,114 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #ccfbf1;
-  color: #0f766e;
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 .theme-toggle-label { font-size: .75rem; font-weight: 650; }
-[data-theme="dark"] .theme-toggle-track { background: #263449; color: #99f6e4; }
-
-[data-theme="dark"] .owner-app {
-  background:
-    radial-gradient(circle at 88% -10%, rgba(45, 212, 191, .11), transparent 28rem),
-    linear-gradient(180deg, #0b1120 0%, #0d1422 100%);
-}
-[data-theme="dark"] .owner-app main > header {
-  border-color: rgba(51, 65, 85, .82) !important;
-  background: rgba(15, 23, 42, .88) !important;
-}
-[data-theme="dark"] .owner-app article,
-[data-theme="dark"] .owner-app main section.rounded-2xl,
-[data-theme="dark"] .owner-app main form.rounded-2xl {
-  border-color: rgba(51, 65, 85, .9);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .18), 0 16px 38px -28px rgba(0, 0, 0, .8);
-}
-[data-theme="dark"] .owner-app article:hover { border-color: #475569; }
-[data-theme="dark"] .owner-app input,
-[data-theme="dark"] .owner-app select,
-[data-theme="dark"] .owner-app textarea {
-  border-color: #475569 !important;
-  background-color: #111827;
-  color: #f1f5f9;
-}
-[data-theme="dark"] .owner-app input:hover,
-[data-theme="dark"] .owner-app select:hover,
-[data-theme="dark"] .owner-app textarea:hover { border-color: #64748b !important; }
-[data-theme="dark"] .owner-app input::placeholder,
-[data-theme="dark"] .owner-app textarea::placeholder { color: #64748b; }
-[data-theme="dark"] .owner-app label { color: #cbd5e1; }
-[data-theme="dark"] .owner-app thead { background: #172033 !important; }
-[data-theme="dark"] .owner-app th { color: #94a3b8; }
-[data-theme="dark"] .owner-app td { color: #cbd5e1; }
-[data-theme="dark"] .owner-app tbody tr:hover { background-color: rgba(19, 78, 74, .22); }
-[data-theme="dark"] .owner-sidebar { box-shadow: 12px 0 34px -30px rgba(0, 0, 0, .8); }
-
-[data-theme="dark"] .bg-white { background-color: #111827 !important; }
-[data-theme="dark"] .bg-white\/90,
-[data-theme="dark"] .bg-white\/95 { background-color: rgba(17, 24, 39, .92) !important; }
-[data-theme="dark"] .bg-slate-50 { background-color: #0b1120 !important; }
-[data-theme="dark"] .bg-slate-100 { background-color: #1e293b !important; }
-[data-theme="dark"] .bg-slate-200,
-[data-theme="dark"] .bg-slate-200\/70 { background-color: #334155 !important; }
-[data-theme="dark"] .bg-slate-300 { background-color: #475569 !important; }
-[data-theme="dark"] .bg-slate-900 { background-color: #020617 !important; }
-[data-theme="dark"] .text-slate-900,
-[data-theme="dark"] .text-slate-800 { color: #f1f5f9 !important; }
-[data-theme="dark"] .text-slate-700 { color: #d8e1ed !important; }
-[data-theme="dark"] .text-slate-600 { color: #bdc9d8 !important; }
-[data-theme="dark"] .text-slate-500 { color: #94a3b8 !important; }
-[data-theme="dark"] .text-slate-400 { color: #8291a7 !important; }
-[data-theme="dark"] .border-slate-100,
-[data-theme="dark"] .divide-slate-100 > :not(:last-child) { border-color: #263449 !important; }
-[data-theme="dark"] .border-slate-200,
-[data-theme="dark"] .border-slate-200\/80 { border-color: #334155 !important; }
-[data-theme="dark"] .border-slate-300 { border-color: #475569 !important; }
-[data-theme="dark"] .hover\:bg-slate-50:hover,
-[data-theme="dark"] .hover\:bg-slate-100:hover { background-color: #263449 !important; }
-
-[data-theme="dark"] :is(.bg-teal-50, .bg-teal-50\/60, .bg-teal-100) { background-color: rgba(19, 78, 74, .42) !important; }
-[data-theme="dark"] :is(.bg-emerald-50, .bg-emerald-50\/60) { background-color: rgba(6, 78, 59, .4) !important; }
-[data-theme="dark"] :is(.bg-blue-50, .bg-blue-50\/40, .bg-blue-50\/60, .bg-blue-100) { background-color: rgba(30, 58, 138, .34) !important; }
-[data-theme="dark"] :is(.bg-amber-50, .bg-amber-50\/40, .bg-amber-50\/60) { background-color: rgba(120, 53, 15, .35) !important; }
-[data-theme="dark"] :is(.bg-rose-50, .bg-rose-50\/60) { background-color: rgba(136, 19, 55, .3) !important; }
-[data-theme="dark"] .bg-violet-50 { background-color: rgba(76, 29, 149, .3) !important; }
-[data-theme="dark"] :is(.text-teal-600, .text-teal-700, .text-teal-800, .text-teal-900, .text-teal-950) { color: #5eead4 !important; }
-[data-theme="dark"] :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-900\/80, .text-emerald-950) { color: #6ee7b7 !important; }
-[data-theme="dark"] :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900) { color: #93c5fd !important; }
-[data-theme="dark"] :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900) { color: #fcd34d !important; }
-[data-theme="dark"] :is(.text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900, .text-red-700) { color: #fda4af !important; }
-[data-theme="dark"] :is(.text-violet-600, .text-violet-700, .text-violet-800) { color: #c4b5fd !important; }
-[data-theme="dark"] :is(.border-teal-100, .border-teal-200, .border-emerald-100, .border-emerald-300, .border-blue-100, .border-blue-200, .border-amber-100, .border-amber-200, .border-amber-300, .border-rose-100, .border-rose-200, .border-red-200, .border-violet-100) { border-color: #475569 !important; }
-[data-theme="dark"] .hover\:bg-teal-50:hover { background-color: rgba(19, 78, 74, .55) !important; }
-[data-theme="dark"] .hover\:bg-blue-50:hover { background-color: rgba(30, 58, 138, .46) !important; }
-[data-theme="dark"] .hover\:bg-rose-50:hover { background-color: rgba(136, 19, 55, .42) !important; }
-
+/* Out of the way while a dialog is open. */
+body:has(dialog[open], [role="dialog"], [role="alertdialog"]) .theme-toggle { opacity: 0; pointer-events: none; }
 @media (max-width: 1023px) {
-  .owner-app ~ .theme-toggle { bottom: 5.75rem; }
+  .owner-app ~ .theme-toggle { bottom: 5.75rem; width: 2.75rem; justify-content: center; padding: .35rem; }
+  .owner-app ~ .theme-toggle .theme-toggle-label { display: none; }
 }
 @media print {
   .theme-toggle { display: none !important; }
 }
+
+/*
+ * Dark theme = remap Tailwind's palette variables, not individual classes.
+ * Tailwind v4 compiles every colour utility to var(--color-<hue>-<shade>), so a class
+ * like text-slate-500 or bg-amber-50/60 follows these values automatically, including
+ * classes added later. Roles: neutral ramp mirrored (50 = canvas, 900 = strongest ink),
+ * hue tints (50-300) become deep surfaces/edges, hue inks (500-950) become light inks.
+ * Solid opaque values, not alpha, so contrast doesn't depend on what sits underneath.
+ */
+:root[data-theme="dark"] {
+  /* Neutral ink and surfaces */
+  --color-slate-50: #0b1120;   /* recessed panel = canvas */
+  --color-slate-100: #1e293b;  /* raised fill, hairlines */
+  --color-slate-200: #334155;  /* track, divider */
+  --color-slate-300: #64748b;  /* control edge, decorative icon, empty-value dash (3.7:1) */
+  --color-slate-400: #8291a7;  /* faint ink (5.5:1) */
+  --color-slate-500: #94a3b8;  /* muted ink (6.9:1) */
+  --color-slate-600: #bdc9d8;  /* secondary ink */
+  --color-slate-700: #d8e1ed;  /* body ink */
+  --color-slate-800: #f1f5f9;
+  --color-slate-900: #f1f5f9;  /* strongest ink */
+
+  /* Brand: teal */
+  --color-teal-50: #123234;
+  --color-teal-100: #164b47;
+  --color-teal-200: #1f5f5a;
+  --color-teal-600: #5eead4;
+  --color-teal-700: #5eead4;
+  --color-teal-800: #99f6e4;
+  --color-teal-900: #99f6e4;
+  --color-teal-950: #ccfbf1;
+
+  /* Success: emerald */
+  --color-emerald-50: #0f2f2a;
+  --color-emerald-100: #1d4a3c;
+  --color-emerald-300: #2f6b55;
+  --color-emerald-600: #6ee7b7;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-emerald-900: #a7f3d0;
+  --color-emerald-950: #d1fae5;
+
+  /* Info: blue */
+  --color-blue-50: #172446;
+  --color-blue-100: #1e3266;
+  --color-blue-200: #2a4480;
+  --color-blue-500: #93c5fd;
+  --color-blue-600: #93c5fd;
+  --color-blue-700: #93c5fd;
+  --color-blue-800: #bfdbfe;
+  --color-blue-900: #bfdbfe;
+
+  /* Warning: amber */
+  --color-amber-50: #2e2316;
+  --color-amber-100: #4a3517;
+  --color-amber-200: #5c4218;
+  --color-amber-300: #7a5a1c;
+  --color-amber-500: #fcd34d;
+  --color-amber-600: #fcd34d;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fde68a;
+
+  /* Danger: rose / red */
+  --color-rose-50: #301827;
+  --color-rose-100: #4a1d31;
+  --color-rose-200: #5e2338;
+  --color-rose-400: #fb7185;
+  --color-rose-600: #fda4af;
+  --color-rose-700: #fda4af;
+  --color-rose-800: #fecdd3;
+  --color-rose-900: #fecdd3;
+  --color-red-200: #5e2338;
+  --color-red-700: #fda4af;
+
+  /* Lease category: violet */
+  --color-violet-50: #241a42;
+  --color-violet-100: #33265c;
+  --color-violet-600: #c4b5fd;
+  --color-violet-700: #c4b5fd;
+  --color-violet-800: #ddd6fe;
+}
+
+/* The few places one variable can't serve both roles. */
+/* white is both page surface (bg-white) and ink on solid buttons (text-white). */
+[data-theme="dark"] .bg-white { background-color: var(--surface); }
+[data-theme="dark"] :is(.bg-white\/90, .bg-white\/95) { background-color: color-mix(in srgb, var(--surface) 92%, transparent); }
+[data-theme="dark"] .bg-white\/70 { background-color: color-mix(in srgb, #1e293b 78%, transparent); }
+/* Solid action fills keep their light-theme ink colour; the remap above is for ink and tints. */
+[data-theme="dark"] .bg-teal-600 { background-color: var(--action); }
+[data-theme="dark"] .hover\:bg-teal-700:hover { background-color: var(--action-hover); }
+[data-theme="dark"] .bg-emerald-700 { background-color: #047857; }
+[data-theme="dark"] .bg-rose-600 { background-color: #e11d48; }
+[data-theme="dark"] .hover\:bg-rose-700:hover { background-color: #be123c; }
+[data-theme="dark"] .bg-slate-900 { background-color: #020617; }
+/* Hover on a surface should lift, not sink to the canvas colour. */
+[data-theme="dark"] :is(.hover\:bg-slate-50, .hover\:bg-slate-100):hover { background-color: var(--soft); }
+

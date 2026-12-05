@@ -1,17 +1,56 @@
 @import "tailwindcss";
 
+/*
+ * Stylesheet order (see layout.tsx):
+ *   globals.css   tokens, element base, owner-app table/form/modal behaviour
+ *   theme.css     dark theme (token + palette remap) and the theme toggle
+ *   workspace.css shared workspace components and responsive layout
+ */
+
 :root {
-  --background: #f5f7fa;
+  --background: #f4f7f8;
   --foreground: #0f172a;
   --surface: #ffffff;
   --line: #e2e8f0;
-  --brand: #0d9488;
+  --brand: #0f766e;
+  --muted: #526372;
+  --soft: #edf3f4;
+  --brand-soft: #e3f3ef;
+  --radius: 16px;
+  /* Field edges and focus must reach 3:1 against the surfaces they sit on (WCAG 1.4.11). */
+  --field-border: #7d8c9b;
+  --field-border-hover: #5f6f7f;
+  --focus-ring: #0f766e;
+  --danger: #be123c;
+  --placeholder: #64748b;
+  --selection-bg: #99f6e4;
+  --selection-ink: #134e4a;
+  /* Solid action fill: identical in both themes, white ink reaches 5.5:1. */
+  --action: #0f766e;
+  --action-hover: #115e59;
+  --action-disabled: #64748b;
+  --on-action: #ffffff;
+  --backdrop: #0b192766;
+  /* Status tones (badges): background + ink pairs, >= 4.5:1 each. */
+  --warning-bg: #fff3d9;
+  --warning-ink: #854d0e;
+  --danger-bg: #fff0f1;
+  --danger-ink: #be123c;
+  /* The deep-teal brand panel on the sign-in screens (same in both themes). */
+  --brand-panel: #123e3b;
+  --brand-panel-ink: #ecfdf5;
+  --brand-panel-muted: #bedbd5;
+  /* Tailwind's teal-600 gives white button text only 3.7:1 and teal ink on white the same;
+     the brand teal (#0f766e) reaches 5.5:1 for both. Owner screens already used it. */
+  --color-teal-600: #0f766e;
 }
 
 * { box-sizing: border-box; }
 html { background: var(--background); scroll-behavior: smooth; }
 body {
   margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
   background: var(--background);
   color: var(--foreground);
   font-family: "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
@@ -23,125 +62,49 @@ button, a { -webkit-tap-highlight-color: transparent; }
 button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .65; }
 input, select, textarea { font-size: 16px; }
-::selection { background: #99f6e4; color: #134e4a; }
+::placeholder { color: var(--placeholder); opacity: 1; }
+::selection { background: var(--selection-bg); color: var(--selection-ink); }
 
-.owner-app {
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at 88% -10%, rgba(45, 212, 191, .10), transparent 28rem),
-    linear-gradient(180deg, #f8fafc 0%, #f4f7f9 100%);
-}
 .owner-app main { background: transparent !important; }
-.owner-app main > header {
-  border-color: rgba(226, 232, 240, .85) !important;
-  background: rgba(255, 255, 255, .88) !important;
-  backdrop-filter: blur(14px);
-}
-.owner-app main > header h1 { font-size: 1.05rem; letter-spacing: -.01em; }
-.owner-app main > section { padding-top: 1.75rem; padding-bottom: 2.5rem; }
 
-.owner-app article,
-.owner-app main section.rounded-2xl,
-.owner-app main form.rounded-2xl {
-  border: 1px solid rgba(226, 232, 240, .85);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .03), 0 10px 30px -24px rgba(15, 23, 42, .28);
-}
-.owner-app article {
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-}
-.owner-app article:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 14px 35px -26px rgba(15, 23, 42, .4);
-}
+.owner-app article { border: 1px solid var(--line); transition: border-color .18s ease; }
+.owner-app article:hover { border-color: var(--color-slate-300); }
 
 .owner-app input,
 .owner-app select,
 .owner-app textarea {
-  min-height: 2.6rem;
-  border-color: #cbd5e1 !important;
-  border-radius: .7rem !important;
-  background-color: #fff;
-  color: #0f172a;
-  outline: none;
+  background-color: var(--surface);
+  color: var(--foreground);
   transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
 }
 .owner-app textarea { min-height: 5.75rem; resize: vertical; }
-.owner-app input:hover,
-.owner-app select:hover,
-.owner-app textarea:hover { border-color: #94a3b8 !important; }
-.owner-app input:focus,
-.owner-app select:focus,
-.owner-app textarea:focus {
-  border-color: #14b8a6 !important;
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, .13);
-}
-.owner-app input::placeholder,
-.owner-app textarea::placeholder { color: #94a3b8; }
-.owner-app label { color: #334155; }
-
+.owner-app label { color: var(--color-slate-700); }
 .owner-app button,
 .owner-app a { transition-duration: .16s; }
-.owner-app button:focus-visible,
-.owner-app a:focus-visible {
-  outline: 3px solid rgba(20, 184, 166, .28);
-  outline-offset: 2px;
-}
-.owner-app button[class*="bg-teal-600"] {
-  box-shadow: 0 8px 18px -12px rgba(13, 148, 136, .85);
-}
-.owner-app button[class*="bg-teal-600"]:hover { background-color: #0f766e; }
 
 .owner-app .overflow-x-auto {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: var(--color-slate-300) transparent;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
 .owner-app table { border-collapse: separate; border-spacing: 0; }
-.owner-app thead { background: #f8fafc !important; }
-.owner-app th {
-  color: #64748b;
-  font-size: .72rem;
-  font-weight: 650 !important;
-  letter-spacing: .02em;
-  white-space: nowrap;
-}
-.owner-app td { color: #334155; vertical-align: middle; }
+.owner-app th { font-weight: 650 !important; white-space: nowrap; }
+.owner-app td { color: var(--color-slate-700); vertical-align: middle; }
 .owner-app tbody tr { transition: background-color .15s ease; }
-.owner-app tbody tr:hover { background-color: rgba(240, 253, 250, .7); }
 .owner-app tbody tr:last-child td { border-bottom: 0; }
 
+/* Legacy inline modals (fixed inset-0 overlays in the *-actions components). */
 .owner-app .fixed.inset-0 { animation: owner-fade-in .16s ease-out; }
 .owner-app .fixed.inset-0 > form,
 .owner-app .fixed.inset-0 > section,
 .owner-app .fixed.inset-0 > aside {
   animation: owner-dialog-in .2s ease-out;
 }
-.owner-sidebar { box-shadow: 12px 0 34px -30px rgba(15, 23, 42, .35); }
-.owner-sidebar nav a[aria-current="page"] { position: relative; }
-.owner-sidebar nav a[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: -1rem;
-  width: 3px;
-  height: 1.6rem;
-  border-radius: 0 999px 999px 0;
-  background: #0d9488;
-}
-
 @keyframes owner-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes owner-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-@media (min-width: 1024px) {
-  .owner-app main > header > div { padding-left: 2rem; padding-right: 2rem; }
-  .owner-app main > section { padding-left: 2rem; padding-right: 2rem; }
-  .owner-app main > header a[href="/dashboard"]:first-child { display: none; }
-}
-
 @media (max-width: 640px) {
-  .owner-app main > section { padding: 1.25rem 1rem 2rem; }
-  .owner-app main > header > div { padding-left: 1rem; padding-right: 1rem; }
-  .owner-app main > header.sticky { top: 4.05rem; }
   .owner-app main > header h1,
   .owner-app main > header b,
   .owner-app main > header p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -169,9 +132,9 @@ input, select, textarea { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
 /* invoice-print */
 @media print {
-  .owner-sidebar, .owner-mobile-header, .owner-bottom-nav { display: none !important; }
   .owner-app { padding-left: 0 !important; background: white !important; }
   .owner-app > div { padding-bottom: 0 !important; }
   @page { size: A4; margin: 10mm; }

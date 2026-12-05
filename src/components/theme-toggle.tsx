@@ -1,35 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
 type Theme = "light" | "dark";
 
+const THEME_KEY = "apartment-theme";
+const THEME_EVENT = "apartment-theme-change";
+
 function getTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-  const saved = window.localStorage.getItem("apartment-theme");
+  const saved = window.localStorage.getItem(THEME_KEY);
   if (saved === "light" || saved === "dark") return saved;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("light");
-  const [ready, setReady] = useState(false);
+function subscribe(onChange: () => void) {
+  window.addEventListener(THEME_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(THEME_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
 
-  useEffect(() => {
-    setTheme(getTheme());
-    setReady(true);
-  }, []);
+// On the server (and during hydration) the theme is unknown, so the toggle stays hidden.
+const getServerTheme = () => null;
+
+export function ThemeToggle() {
+  const theme = useSyncExternalStore<Theme | null>(subscribe, getTheme, getServerTheme);
+  const ready = theme !== null;
 
   function toggleTheme() {
     const nextTheme = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = nextTheme;
     document.documentElement.style.colorScheme = nextTheme;
-    window.localStorage.setItem("apartment-theme", nextTheme);
-    setTheme(nextTheme);
+    window.localStorage.setItem(THEME_KEY, nextTheme);
+    window.dispatchEvent(new Event(THEME_EVENT));
   }
 
-  const isDark = ready && theme === "dark";
+  const isDark = theme === "dark";
 
   return (
     <button

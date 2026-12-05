@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./theme.css";
+import "./workspace.css";
 import { AppShell } from "@/components/app-shell";
 import { FeedbackProvider } from "@/components/feedback-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
